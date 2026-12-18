@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Silent Reader</title>
+<meta name="description" content="Wander sixteen connected places, sit with thirty writers known only by their titles, and work out who they are. Listen to the end and earn an apple.">
+<meta property="og:title" content="The Silent Reader"><meta property="og:image" content="https://savangurjar0987-max.github.io/img/window.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chelsea+Market&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=mxn80gfz">
+</head>
+<body>
+<header class="top">
+  <h1>The Silent Reader</h1>
+  <p>Listen well. Earn apples. Say nothing.</p>
+</header>
+
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="view" width="960" height="540" tabindex="0" aria-label="Game world. Click to walk, click a writer to listen."></canvas>
+
+    <aside id="stats" class="hud" hidden aria-live="polite">
+      <div class="hud-main"><img class="papple" alt=""><b id="st-apples">0</b><span>/<span id="st-max">0</span></span></div>
+      <div class="hud-more">
+        <div><span>Listened</span><b id="st-listened"></b></div>
+        <div><span>Skipped</span><b id="st-skipped"></b></div>
+        <div><span>Secrets</span><b id="st-corners"></b></div>
+        <div><span>Area</span><b id="st-room"></b></div>
+        <div><span>Scale</span><b id="st-exit"></b></div>
+        <p class="keys">Tab hides</p>
+      </div>
+    </aside>
+
+    <button id="btn-exit" class="btn exit" type="button" hidden>Exit / End Game</button>
+    <button class="btn snd in-game" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6m0-6l-5 6"/></svg></button>
+
+    <div id="hint" class="hint" hidden role="status"></div>
+
+    <div id="toast" class="toast" hidden role="status"></div>
+
+    <section id="dlg" class="dlg" hidden role="dialog" aria-labelledby="dlg-tab" tabindex="-1" data-view="read">
+      <canvas id="dlg-face" class="face" width="360" height="400" aria-hidden="true"></canvas>
+      <div id="dlg-tab" class="tab"></div>
+      <button id="dlg-skip" class="skip" type="button">Skip ▸▸</button>
+      <p class="dlg-text"><img id="dlg-item" class="papple item" alt="" hidden><span id="dlg-shown"></span><span id="dlg-rest" class="ghost" aria-hidden="true"></span></p>
+      <span id="dlg-arrow" class="arrow" hidden aria-label="Continue">▼</span>
+    </section>
+  </div>
+  <p class="help keys">Click to walk, or use WASD / arrows · Click a writer to talk · Click the box or press Enter when ▼ appears · Tab: stats · M: sound</p>
+  <p class="help touch">Tap to walk · Tap a writer to talk · Tap the box when ▼ appears · Tap the apples for stats</p>
+  <p class="help"><a href="../index.html" style="color:inherit">Back to Savan’s page</a></p>
+</main>
+
+<div id="title" class="modal">
+  <div class="win">
+    <button class="btn snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6m0-6l-5 6"/></svg></button>
+    <h2 class="logo">The Silent Reader</h2>
+    <div class="cast"><img id="t-hero" alt="The hero: a blank, silent figure"><img id="t-writer" alt="A writer"></div>
+    <ul class="how">
+      <li>▸ You can't speak. You can only listen.</li>
+      <li class="keys">▸ Click to walk. Click a writer to hear them out.</li>
+      <li class="touch">▸ Tap to walk. Tap a writer to hear them out.</li>
+      <li>▸ Wait for ▼ before turning each page. Patient listeners get an APPLE.</li>
+      <li>▸ You can SKIP whenever you like, but you won't get an apple.</li>
+      <li>▸ Secret apples hide in the far corners. Explore!</li>
+      <li>▸ After your first meeting, the END GAME scale appears in the Orchard. Step on it to finish.</li>
+    </ul>
+    <p id="t-demo" class="small"></p>
+    <button id="btn-start" class="btn primary blink" type="button">Press start</button>
+  </div>
+</div>
+
+<div id="confirm" class="modal" hidden>
+  <div class="win narrow">
+    <p id="cf-text" class="say"></p>
+    <p class="say ask">End the game?</p>
+    <div class="choice">
+      <button id="cf-leave" class="btn primary" type="button">Yes, end it</button>
+      <button id="cf-stay" class="btn" type="button">No, keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="results" class="modal" hidden>
+  <div class="win wide">
+    <button class="btn snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/><path class="off" d="M16.5 9l5 6m0-6l-5 6"/></svg></button>
+    <p class="small">Your rank</p>
+    <h2 id="r-title" class="logo"></h2>
+    <p id="r-arch" class="say"></p>
+    <p id="r-count" class="count"></p>
+    <div id="r-apples" class="apples"></div>
+    <div class="cols">
+      <div><h3>Your journey</h3><ul id="r-break" class="break" tabindex="0" aria-label="Your journey"></ul></div>
+      <div><h3>Ranks</h3><ol id="r-ladder" class="ladder"></ol></div>
+    </div>
+    <button id="btn-again" class="btn primary" type="button">Play again</button>
+  </div>
+</div>
+
+<script src="game.js?v=mxn80gfz"></script>
+</body>
+</html>
